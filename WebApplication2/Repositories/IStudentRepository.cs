@@ -8,6 +8,7 @@ namespace IE3_P1.Repositories
     {
         Task<IEnumerable<StudentResponse>> GetAllAsync();
         Task<StudentResponse?> GetByIdAsync(int id);
+        Task<CreateStudentResponse> CreateAsync(CreateStudentRequest dto);   // added
         Task UpdateAsync(int id, UpdateStudentRequest dto);
         Task DeleteAsync(int id);
     }

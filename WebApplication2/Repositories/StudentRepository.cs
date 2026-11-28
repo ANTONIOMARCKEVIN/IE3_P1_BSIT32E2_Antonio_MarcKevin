@@ -23,8 +23,8 @@ namespace IE3_P1.Repositories
                 .Select(s => new StudentResponse
                 {
                     Id = s.Id,
-                    Name = s.Name,
-                    Email = s.Email,
+                    Name = s.Name ?? string.Empty,
+                    Email = s.Email ?? string.Empty,
                     Gender = s.Gender,
                     CourseId = s.CourseId
                 })
@@ -39,10 +39,33 @@ namespace IE3_P1.Repositories
             return new StudentResponse
             {
                 Id = student.Id,
-                Name = student.Name,
-                Email = student.Email,
+                Name = student.Name ?? string.Empty,
+                Email = student.Email ?? string.Empty,
                 Gender = student.Gender,
                 CourseId = student.CourseId
+            };
+        }
+
+        public async Task<CreateStudentResponse> CreateAsync(CreateStudentRequest dto)
+        {
+            var entity = new Student
+            {
+                Name = dto.Name,
+                Email = dto.Email,
+                Gender = dto.Gender,
+                CourseId = dto.CourseId
+            };
+
+            await _context.Students.AddAsync(entity);
+            await _context.SaveChangesAsync();
+
+            return new CreateStudentResponse
+            {
+                Id = entity.Id,
+                Name = entity.Name ?? string.Empty,
+                Email = entity.Email ?? string.Empty,
+                Gender = entity.Gender,
+                CourseId = entity.CourseId
             };
         }
 
