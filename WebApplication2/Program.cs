@@ -10,8 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<SqliteDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//builder.Services.AddScoped<IStudentRepository, StudentRepository>();
-
 // Allow hard-wired pages (http://localhost:8000) to call the API regardless of origin.
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
@@ -20,12 +18,18 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        // Lets "Male" / "Female" / "DoNotSpecify" strings bind to the Gender enum
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-//builder.Services.AddOpenApi();
-builder.Services.AddScoped<ICoursesRepository, CoursesRepository>();
-builder.Services.AddSwaggerGen();
 
+// Repositories
+builder.Services.AddScoped<ICoursesRepository, CoursesRepository>();
+builder.Services.AddScoped<IStudentsRepository, StudentsRepository>();   // FIX: was commented out and misnamed
+// Uncomment each line once you have created that repository:
+// builder.Services.AddScoped<ISubjectsRepository, SubjectsRepository>();
+// builder.Services.AddScoped<IEnrollmentsRepository, EnrollmentsRepository>();
+
+builder.Services.AddSwaggerGen();
 
 
 var app = builder.Build();
@@ -33,7 +37,6 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    //app.MapOpenApi();
     app.UseSwaggerUI();
     app.UseSwagger();
 }
